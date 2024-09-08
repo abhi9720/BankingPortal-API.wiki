@@ -20,18 +20,12 @@ The API endpoints require bearer token authentication. Users must obtain a valid
 - **Response:**
   - Status Code: 200 OK
   - Body:
-    ```json
-    {
-        "hasPIN": true,
-        "msg": "PIN Created"
-    }
+    ```
+    PIN has been created for this account
     ```
     or
-    ```json
-    {
-        "hasPIN": false,
-        "msg": "Pin Not Created"
-    }
+    ```
+    PIN has not been created for this account
     ```
 
 **Possible Status Codes:**
@@ -55,6 +49,7 @@ The API endpoints require bearer token authentication. Users must obtain a valid
   - Body:
     ```json
     {
+        "hasPIN": true,
         "msg": "PIN created successfully"
     }
     ```
@@ -72,6 +67,7 @@ The API endpoints require bearer token authentication. Users must obtain a valid
 - **Request Body:**
   ```json
   {
+      "accountNumber": "236480"
       "oldPin": "4321",
       "newPin": "1234",
       "password": "secretpassword1"
@@ -83,6 +79,7 @@ The API endpoints require bearer token authentication. Users must obtain a valid
   - Body:
     ```json
     {
+        "hasPIN": false, 
         "msg": "PIN updated successfully"
     }
     ```
@@ -199,9 +196,7 @@ The API endpoints require bearer token authentication. Users must obtain a valid
 
 **Possible Status Codes:**
 - 200 OK: The account details were successfully retrieved.
-- 401 Unauthorized: The user is not authenticated. Please
-
- ensure you include a valid bearer token in the request header.
+- 401 Unauthorized: The user is not authenticated. Please ensure you include a valid bearer token in the request header.
 - 404 Not Found: The user's account was not found.
 
 ### 2. User Endpoints
@@ -215,8 +210,9 @@ The API endpoints require bearer token authentication. Users must obtain a valid
       "name": "Abhishek a",
       "password": "secretpassword2",
       "email": "jonoe@gmail.com",
-      "address": "123 Main Street",
-      "phone_number": "134566690"
+      "countryCode": "US",
+      "phone_number": "134566690",
+      "address": "123 Main Street"
   }
   ```
 - **Description:** Registers a new user with the provided details.
@@ -227,6 +223,9 @@ The API endpoints require bearer token authentication. Users must obtain a valid
     {
         "name": "Abhishek a",
         "email": "jonoe@gmail.com",
+        "countryCode": "US",
+        "phone_number": "134566690",
+        "address": "123 Main Street",
         "accountNumber": "236480",
         "IFSC_code": "[IFSC_CODE]",
         "branch": "[BRANCH]",
@@ -260,7 +259,8 @@ The API endpoints require bearer token authentication. Users must obtain a valid
   ```json
   {
       "accountNumber": "236480",
-      "password": "secretpassword2"
+      "password": "secretpassword2",
+      "useOtp": false
   }
   ```
 - **Description:** Logs in the user with the provided account number and password.
@@ -277,6 +277,179 @@ The API endpoints require bearer token authentication. Users must obtain a valid
 - 200 OK: The login was successful, and a JWT token is provided in the response body.
 - 400 Bad Request: The request body is missing or invalid.
 - 401 Unauthorized: The provided account number or password is incorrect.
+- 404 Not Found: The user's account was not found.
+
+#### 2.4. Logout (Under Review)
+- **Endpoint:** `/api/users/logout`
+- **Method:** `GET`
+- **Request Body:** None
+- **Description:** Logs out the user and invalidates the existing bearer token.
+- **Response:**
+  - Status Code: 200 OK
+
+**Possible Status Codes:**
+- 200 OK: The login was successful, and a JWT token is provided in the response body.
+- 401 Unauthorized: The provided account number or password is incorrect.
+- 404 Not Found: The user's account was not found.
+
+#### 2.5. Update User (Under Review)
+- **Endpoint:** `/api/users/update`
+- **Method:** `POST`
+- **Request Body:**
+  ```json
+  {
+      "name": "Abhishek a",
+      "password": "secretpassword2",
+      "email": "jonoe@gmail.com",
+      "countryCode": "US",
+      "phoneNumber": "134566690",
+      "address": "123 Main Street"
+  }
+  ```
+- **Description:** Updates an existing logged in user with new details.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "tbd": "tbd"
+    }
+    ```
+
+**Possible Status Codes:**
+- 200 OK: The user was successfully registered.
+- 400 Bad Request: The request body is missing or invalid.
+- 401 Unauthorized: The provided account number or password is incorrect.
+- 404 Not Found: The user's account was not found.
+
+#### 2.6. Generate OTP for Login (Under Review)
+- **Endpoint:** `/api/users/generate-otp`
+- **Method:** `POST`
+- **Authorization:** Bearer Token
+- **Request Body:**
+  ```json
+  {
+      "identifier": "236480"
+  }
+  ```
+- **Description:** Sends an OTP (6-digit integer string) to the email for the identifier account number.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "message": "OTP sent successfully to: [user email]"
+    }
+    ```
+
+**Possible Status Codes:**
+- 200 OK: The OTP was generated successfully.
+- 400 Bad Request: The request body is missing or invalid.
+- 401 Unauthorized: The user is not authenticated. Please ensure you include a valid bearer token in the request header.
+- 404 Not Found: The user's account was not found.
+
+#### 2.7. Verify OTP for User Login (Under Review)
+- **Endpoint:** `/api/users/verify-otp`
+- **Method:** `POST`
+- **Authorization:** Bearer Token
+- **Request Body:**
+  ```json
+  {
+      "identifier": "236480",
+      "otp": "123456"
+  }
+  ```
+- **Description:** Verifies the OTP (6-digit integer string) in the message body matches the OTP sent to the email for the identifier account number, and provides an updated login bearer token.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "token": "[JWT_Token]"
+    }
+    ```
+
+### 3. Authentication Endpoints
+
+#### 3.1. Send OTP for Password Reset (Under Review)
+- **Endpoint:** `/api/auth/password-reset/send-otp`
+- **Method:** `POST`
+- **Authorization:** Bearer Token
+- **Request Body:**
+  ```json
+  {
+      "identifier": "236480"
+  }
+  ```
+- **Description:** Sends an OTP (6-digit integer string) to the email for the identifier account number.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "message": "OTP sent successfully to: [user email]"
+    }
+    ```
+
+**Possible Status Codes:**
+- 200 OK: The OTP was generated successfully.
+- 400 Bad Request: The request body is missing or invalid.
+- 401 Unauthorized: The user is not authenticated. Please ensure you include a valid bearer token in the request header.
+- 404 Not Found: The user's account was not found.
+
+#### 3.2. Verify OTP for Password Reset (Under Review)
+- **Endpoint:** `/api/auth/password-reset/verify-otp`
+- **Method:** `POST`
+- **Authorization:** Bearer Token
+- **Request Body:**
+  ```json
+  {
+      "identifier": "236480",
+      "otp": "123456"
+  }
+  ```
+- **Description:** Verifies the OTP (6-digit integer string) in the message body matches the OTP sent to the email for the identifier account number, and provides a password reset token.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "passwordResetToken": "[Password Reset Token]"
+    }
+    ```
+
+**Possible Status Codes:**
+- 200 OK: The OTP was generated successfully.
+- 400 Bad Request: The request body is missing or invalid.
+- 401 Unauthorized: The user is not authenticated. Please ensure you include a valid bearer token in the request header.
+- 404 Not Found: The user's account was not found.
+
+#### 3.3. Reset Password (Under Review)
+- **Endpoint:** `/api/auth/password-reset/verify-otp`
+- **Method:** `POST`
+- **Authorization:** Bearer Token
+- **Request Body:**
+  ```json
+  {
+      "identifier": "236480",
+      "resetToken": "[Reset Token from 3.2. Verify OTP]"
+      "newPassword": "newsecretpassword2"
+  }
+  ```
+- **Description:** Resets the password for the identifier account to the new password.
+- **Response:**
+  - Status Code: 200 OK
+  - Body:
+    ```json
+    {
+        "tbd": "tbd"
+    }
+    ```
+
+**Possible Status Codes:**
+- 200 OK: The OTP was generated successfully.
+- 400 Bad Request: The request body is missing or invalid.
+- 401 Unauthorized: The user is not authenticated. Please ensure you include a valid bearer token in the request header.
 - 404 Not Found: The user's account was not found.
 
 **Error Handling:**
